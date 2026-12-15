@@ -1,8 +1,8 @@
 # DSH 网拓插件 · DSH Netdraw
 
-**同一个端口，怎么连了两台交换机？** 早班读到的邻居是 ACCESS-03，晚班拿到的记录却写着 ACCESS-04。在 DSH 里，两个会话可以接着看同一张项目拓扑。两条红线指向同一个问题，交班时就知道先去核对哪个口。
+**同一个端口，怎么连了两台交换机？** 早班记录里的对端是 ACCESS-03，晚班读到的却是 ACCESS-04。DSH 网拓把两条记录都标红。沿着红线往上看，交班后要先查的就是 **CORE-01 的 GE0/0/3**。
 
-[一页介绍 PDF](DSH-Netdraw.pdf) · [看一组改接前后对比](#只改一条备线主线别动) · [申请查线演示](https://github.com/liu203569820-cpu/dsh-netdraw-showcase/issues/new?title=%E6%83%B3%E7%9C%8B%E4%B8%80%E6%AC%A1%20DSH%20%E8%B7%A8%E4%BC%9A%E8%AF%9D%E6%9F%A5%E7%BA%BF%E6%BC%94%E7%A4%BA) · [English](#english)
+[一页介绍 PDF](DSH-Netdraw.pdf) · [看两班人怎么核对同一张图](#换个会话接着查同一张图) · [申请查线演示](https://github.com/liu203569820-cpu/dsh-netdraw-showcase/issues/new?title=%E6%83%B3%E7%9C%8B%E4%B8%80%E6%AC%A1%20DSH%20%E8%B7%A8%E4%BC%9A%E8%AF%9D%E6%9F%A5%E7%BA%BF%E6%BC%94%E7%A4%BA) · [English](#english)
 
 ![DSH 项目拓扑面板实图。CORE-01 的 GE0/0/3 同时指向 ACCESS-03 和 ACCESS-04，两条冲突记录都标为红色](project-evidence.png)
 
@@ -14,16 +14,19 @@
 | GE0/0/2 | ACCESS-02 | 黄色虚线，只有单侧记录 | 补读对端的 LLDP 邻居记录 |
 | GE0/0/1 | ACCESS-01 | 绿色实线，双方记录吻合 | 保留两端记录，交接时可回查 |
 
-<details>
-<summary>展开看上一版图，冲突出现前有几条线？</summary>
+## 换个会话，接着查同一张图
 
-![冲突出现前的同一项目，4 台设备、3 条链路。中间一条为双端印证，两侧为单侧记录](project-check.png)
+| 早班 · 只读到核心交换机的记录 | 晚班 · 补读了接入交换机的记录 |
+| :---: | :---: |
+| ![早班看到的三条链路都为黄色虚线，只有核心侧记录](project-start.png) | ![晚班补读 ACCESS-01 后，中间一条变为绿色实线，链路总数仍是三条](project-check.png) |
 
-早班先读取核心交换机的三条 LLDP 邻居记录。晚班在同一个项目里补读 ACCESS-01，原来的虚线变成了绿线。再读一次相同资料，仍然是三条线，修订数也没变。直到新的记录把 GE0/0/3 指向 ACCESS-04，才出现了上面的两条红线。
+看两张图中间的 **ACCESS-01**。晚班在同一项目的新会话里补读了它的 LLDP 邻居记录。两端端口吻合，原来的黄虚线变成绿实线。再读一次相同资料，仍是三条线，图纸也没有多出一个版本。
 
-</details>
+后来，一份新记录把左侧的 **GE0/0/3** 指向了另一台设备。这才有了页首的两条红线。交班时可以复制整图，把待查端口和两份记录一起交给下一班。
 
-**交接时可以复制整图，也可以引用当前版本写方案。** 上图来自新版 DSH 项目面板，设备和端口均为合成数据。线条反映资料之间的关系，现场接线仍需人工核实。跨会话共图需要在配套桌面端绑定同一项目。
+[放大早班图](project-start.png) · [放大晚班图](project-check.png) · [查看冲突图](project-evidence.png) · [看手工改接前后对比](#只改一条备线主线别动)
+
+以上实图来自 DSH 项目面板的隔离演示，设备和端口均为合成数据。线条反映资料之间的关系，现场接线仍需人工核实。
 
 ## 把评审过的拓扑放进 Word
 
@@ -79,10 +82,14 @@ LLDP 采集时间未知。插件保留两份出处和冲突提示，交给现场
 
 [在 Issues 里描述一个查线难题](https://github.com/liu203569820-cpu/dsh-netdraw-showcase/issues/new?title=%E6%88%91%E7%9A%84%E6%9F%A5%E7%BA%BF%E5%9C%BA%E6%99%AF)，例如「主备两条线接同一对交换机，如何分别交接？」公开留言请用虚构设备名，省略客户、地址、配置和原始表格。
 
-插件需配合兼容的 DSH 环境和网拓工作台使用。要独立绘图、审图或让 AI 读图，请看 [网拓工程图工作台](https://github.com/liu203569820-cpu/netdraw-showcase)。本页仅展示真实软件界面和合成案例。
+## 使用前需要准备什么？
+
+项目共图需要配套的 DSH 桌面端工程扩展和网拓工作台。两个会话要绑定同一个项目，普通会话仍各自保留图纸。12 月 15 日的扩展更新增加了对 DeepSeek Harness `0.3.0-rc.2` 的兼容声明，保留 `0.3.0-rc.1` 和 `0.2.2-rc.5`。
+
+要独立绘图、审图或让 AI 读图，请看 [网拓工程图工作台](https://github.com/liu203569820-cpu/netdraw-showcase)。本页仅展示真实软件界面和合成案例。
 
 ## English
 
 **Two shifts, one diagram.** Two LLDP records point the same core port to different switches. DSH Netdraw keeps both links in red so the next engineer knows which port to check. Open another session in the same bound project, add the reverse observation and see matching links turn green. You can also reference the diagram in a Word proposal and check that the DOCX body uses the original PNG.
 
-The screenshots show the actual DSH panel with synthetic data. Project sharing requires a compatible DSH desktop extension and Netdraw workbench. [Explore the standalone editor](https://github.com/liu203569820-cpu/netdraw-showcase).
+The screenshots show the actual DSH panel with synthetic data. Project sharing requires a compatible DSH desktop extension and Netdraw workbench. The extension now lists DeepSeek Harness `0.3.0-rc.2` alongside `0.3.0-rc.1` and `0.2.2-rc.5`. [Explore the standalone editor](https://github.com/liu203569820-cpu/netdraw-showcase).
